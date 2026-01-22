@@ -1,0 +1,1426 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <meta name="theme-color" content="#1e293b">
+  <meta name="description" content="Aplikasi Jadwal Pelajaran Guru SMK YPPM TOMO - Lihat jadwal mengajar lengkap">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jadwal Guru">
+  <title>Jadwal Pelajaran Guru</title><!-- Favicon -->
+  <link rel="icon" type="image/png" sizes="32x32" href="https://iili.io/KjIKMJ9.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://iili.io/KjIKMJ9.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://iili.io/KjIKMJ9.png">
+  <link rel="mask-icon" href="https://iili.io/KjIKMJ9.png" color="#6366f1">
+  <link rel="manifest" href="#" id="manifest-placeholder">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    * {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    /* Custom scrollbar */
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: #1e293b;
+      border-radius: 10px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 10px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+
+    /* Smooth transitions */
+    * {
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    /* Safe area for notched devices */
+    @supports (padding: max(0px)) {
+      .safe-top {
+        padding-top: max(1rem, env(safe-area-inset-top));
+      }
+      .safe-bottom {
+        padding-bottom: max(1rem, env(safe-area-inset-bottom));
+      }
+      .safe-left {
+        padding-left: max(1rem, env(safe-area-inset-left));
+      }
+      .safe-right {
+        padding-right: max(1rem, env(safe-area-inset-right));
+      }
+    }
+
+    /* Prevent text selection on buttons */
+    button, .no-select {
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* Touch feedback */
+    .touch-feedback:active {
+      transform: scale(0.97);
+    }
+
+    /* Loading spinner */
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      animation: spin 1s linear infinite;
+    }
+
+    /* Fade in animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    /* Modal backdrop blur */
+    .modal-backdrop {
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    /* Card hover effect - disabled on touch devices */
+    @media (hover: hover) {
+      .hover-lift:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+      }
+    }
+
+    /* Better button touch areas */
+    .touch-target {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    /* Responsive grid */
+    @media (min-width: 640px) {
+      .grid-responsive {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      }
+    }
+
+    /* Install prompt */
+    .install-prompt {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      max-width: calc(100vw - 2rem);
+    }
+
+    /* Offline indicator */
+    .offline-indicator {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+      color: white;
+      text-align: center;
+      padding: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      z-index: 1000;
+      transform: translateY(-100%);
+      transition: transform 0.3s ease;
+    }
+    .offline-indicator.show {
+      transform: translateY(0);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full m-0 p-0 overflow-hidden"><!-- Offline Indicator -->
+  <div id="offline-indicator" class="offline-indicator">
+   Tidak ada koneksi internet
+  </div><!-- Install Prompt -->
+  <div id="install-prompt" class="install-prompt hidden fade-in">
+   <div class="rounded-2xl p-4 shadow-2xl border" style="background: rgba(30, 41, 59, 0.95); border-color: rgba(99, 102, 241, 0.3);">
+    <div class="flex items-start gap-3">
+     <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-bold text-white" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
+      APP
+     </div>
+     <div class="flex-1 min-w-0">
+      <h3 class="text-sm font-bold text-white mb-1">Install Aplikasi</h3>
+      <p class="text-xs text-slate-300 mb-3">Akses lebih cepat dengan install di perangkat Anda</p>
+      <div class="flex gap-2"><button id="install-button" class="px-4 py-2 rounded-lg text-xs font-semibold text-white touch-feedback touch-target" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);"> Install Sekarang </button> <button id="dismiss-install" class="px-4 py-2 rounded-lg text-xs font-medium text-slate-300 touch-feedback" style="background: rgba(148, 163, 184, 0.1);"> Nanti Saja </button>
+      </div>
+     </div><button id="close-install" class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 touch-feedback text-sm font-bold text-slate-300" style="background: rgba(148, 163, 184, 0.1);"> X </button>
+    </div>
+   </div>
+  </div>
+  <div id="app" class="h-full w-full overflow-auto scrollbar-thin" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);"><!-- Login Screen -->
+   <div id="login-screen" class="min-h-full flex items-center justify-center p-4 safe-top safe-bottom">
+    <div class="w-full max-w-md">
+     <div class="text-center mb-8 fade-in"><img src="https://iili.io/KjIKMJ9.png" alt="Logo SMK YPPM TOMO" class="w-24 h-24 mx-auto mb-4 rounded-2xl object-contain bg-white p-2" loading="lazy" onerror="console.error('Image failed to load:', this.src); this.style.background='linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'; this.style.padding='12px';">
+      <h1 id="login-title" class="text-2xl sm:text-3xl font-bold text-white mb-2">Jadwal Pelajaran Guru</h1>
+      <p id="login-school" class="text-sm sm:text-base text-slate-300 font-medium">SMK YPPM TOMO</p>
+     </div>
+     <div class="rounded-2xl p-6 sm:p-8 border fade-in" style="background: rgba(30, 41, 59, 0.8); border-color: rgba(99, 102, 241, 0.3); animation-delay: 0.1s;">
+      <h2 class="text-lg sm:text-xl font-bold text-white mb-2">Masuk Sebagai</h2>
+      <p class="text-sm text-slate-400 mb-6">Pilih role untuk melihat jadwal</p>
+      <div class="space-y-3"><button onclick="login('guru')" class="w-full p-4 rounded-xl border transition-all touch-feedback touch-target flex items-center gap-4 group hover:scale-[1.02]" style="background: rgba(139, 92, 246, 0.15); border-color: rgba(139, 92, 246, 0.4);">
+        <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-bold text-white" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">
+         GURU
+        </div>
+        <div class="flex-1 text-left">
+         <div class="flex items-center gap-2 mb-1"><span class="text-base sm:text-lg font-bold text-white">Guru</span> <span class="text-xs px-2 py-0.5 rounded font-semibold" style="background: rgba(139, 92, 246, 0.3); color: #c4b5fd;">Teacher</span>
+         </div>
+         <p class="text-xs sm:text-sm text-slate-300">Lihat jadwal mengajar per guru</p>
+        </div><span class="text-lg text-purple-400 flex-shrink-0 group-hover:translate-x-1 transition-transform">→</span> </button> <button onclick="login('siswa')" class="w-full p-4 rounded-xl border transition-all touch-feedback touch-target flex items-center gap-4 group hover:scale-[1.02]" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4);">
+        <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 text-xs font-bold text-white" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+         SISWA
+        </div>
+        <div class="flex-1 text-left">
+         <div class="flex items-center gap-2 mb-1"><span class="text-base sm:text-lg font-bold text-white">Siswa</span> <span class="text-xs px-2 py-0.5 rounded font-semibold" style="background: rgba(16, 185, 129, 0.3); color: #6ee7b7;">Student</span>
+         </div>
+         <p class="text-xs sm:text-sm text-slate-300">Lihat jadwal pelajaran per kelas</p>
+        </div><span class="text-lg text-emerald-400 flex-shrink-0 group-hover:translate-x-1 transition-transform">→</span> </button>
+      </div>
+      <div class="mt-6 pt-6 border-t" style="border-color: rgba(148, 163, 184, 0.1);">
+       <div class="flex items-center gap-2 text-xs text-slate-400"><span class="text-indigo-400 font-bold">i</span>
+        <p>Login otomatis tersimpan untuk akses cepat berikutnya</p>
+       </div>
+      </div>
+     </div>
+     <div class="text-center mt-6 text-xs text-slate-500 fade-in" style="animation-delay: 0.2s;">
+      <p>© 2026 SMK YPPM TOMO - Sistem Jadwal Pelajaran</p>
+     </div>
+    </div>
+   </div><!-- Main App (hidden by default) -->
+   <div id="main-app" class="hidden"><!-- Header -->
+    <header class="sticky top-0 z-20 backdrop-blur-xl border-b safe-top" style="background: rgba(15, 23, 42, 0.9); border-color: rgba(99, 102, 241, 0.2);">
+     <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-4">
+      <div class="flex items-center justify-between gap-3 mb-3">
+       <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1"><img src="https://iili.io/KjIKMJ9.png" alt="Logo SMK YPPM TOMO" class="w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14 rounded-xl object-contain bg-white p-1 flex-shrink-0" loading="lazy" onerror="console.error('Image failed to load:', this.src); this.style.background='linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'; this.style.padding='8px';">
+        <div class="min-w-0 flex-1">
+         <h1 id="app-title" class="text-sm sm:text-base lg:text-xl font-bold text-white leading-tight truncate">Jadwal Pelajaran Guru</h1>
+         <p id="school-name" class="text-xs sm:text-sm font-semibold truncate" style="color: #94a3b8;">SMK YPPM TOMO</p>
+        </div>
+       </div><!-- User Badge & Actions -->
+       <div class="flex items-center gap-2 flex-shrink-0">
+        <div id="user-badge" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap"><span id="user-role-text"></span>
+        </div>
+        <div id="connection-status" class="w-2 h-2 rounded-full" style="background: #10b981;" title="Online"></div><button id="logout-btn" class="hidden px-3 py-2 rounded-lg text-xs font-semibold transition-all touch-feedback touch-target whitespace-nowrap" style="background: rgba(239, 68, 68, 0.2); color: #f87171;"> Logout </button>
+       </div>
+      </div><!-- Search Bar -->
+      <div class="relative"><input type="text" id="search-input" placeholder="Cari guru atau mapel..." class="w-full px-3 sm:px-4 py-2.5 sm:py-3 pr-16 rounded-xl text-sm text-white placeholder-slate-400 border transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500" style="background: rgba(30, 41, 59, 0.8); border-color: rgba(99, 102, 241, 0.3);"> <button id="clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 px-2 py-1 rounded text-xs font-semibold touch-feedback" style="background: rgba(148, 163, 184, 0.2); color: #94a3b8;"> Clear </button>
+      </div>
+     </div>
+    </header><!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-6 safe-bottom"><!-- Stats Cards -->
+     <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 lg:gap-4 mb-4 sm:mb-6">
+      <div class="rounded-xl lg:rounded-2xl p-3 sm:p-4 border fade-in" style="background: rgba(30, 41, 59, 0.6); border-color: rgba(99, 102, 241, 0.2); animation-delay: 0s;">
+       <div class="flex items-center gap-2 sm:gap-3">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold text-white" style="background: rgba(99, 102, 241, 0.2);">
+         USER
+        </div>
+        <div class="min-w-0 flex-1">
+         <p class="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-none">10</p>
+         <p class="text-[10px] sm:text-xs mt-1 truncate" style="color: #94a3b8;">Total Guru</p>
+        </div>
+       </div>
+      </div>
+      <div class="rounded-xl lg:rounded-2xl p-3 sm:p-4 border fade-in" style="background: rgba(30, 41, 59, 0.6); border-color: rgba(16, 185, 129, 0.2); animation-delay: 0.1s;">
+       <div class="flex items-center gap-2 sm:gap-3">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold text-white" style="background: rgba(16, 185, 129, 0.2);">
+         BOOK
+        </div>
+        <div class="min-w-0 flex-1">
+         <p class="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-none">28</p>
+         <p class="text-[10px] sm:text-xs mt-1 truncate" style="color: #94a3b8;">Mata Pelajaran</p>
+        </div>
+       </div>
+      </div>
+      <div class="rounded-xl lg:rounded-2xl p-3 sm:p-4 border fade-in" style="background: rgba(30, 41, 59, 0.6); border-color: rgba(245, 158, 11, 0.2); animation-delay: 0.2s;">
+       <div class="flex items-center gap-2 sm:gap-3">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold text-white" style="background: rgba(245, 158, 11, 0.2);">
+         CLASS
+        </div>
+        <div class="min-w-0 flex-1">
+         <p class="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-none">7</p>
+         <p class="text-[10px] sm:text-xs mt-1 truncate" style="color: #94a3b8;">Kelas</p>
+        </div>
+       </div>
+      </div>
+      <div class="rounded-xl lg:rounded-2xl p-3 sm:p-4 border fade-in" style="background: rgba(30, 41, 59, 0.6); border-color: rgba(236, 72, 153, 0.2); animation-delay: 0.3s;">
+       <div class="flex items-center gap-2 sm:gap-3">
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold text-white" style="background: rgba(236, 72, 153, 0.2);">
+         TIME
+        </div>
+        <div class="min-w-0 flex-1">
+         <p class="text-xl sm:text-2xl lg:text-3xl font-bold text-white leading-none">337</p>
+         <p class="text-[10px] sm:text-xs mt-1 truncate" style="color: #94a3b8;">Jam/Minggu</p>
+        </div>
+       </div>
+      </div>
+     </div><!-- View Mode Tabs -->
+     <div class="mb-4 sm:mb-5">
+      <div class="flex gap-2 overflow-x-auto scrollbar-thin -mx-3 px-3 sm:mx-0 sm:px-0"><button id="teacher-view-btn" class="view-mode-btn active px-5 sm:px-6 py-3 rounded-xl text-sm font-bold transition-all touch-feedback touch-target whitespace-nowrap" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); color: white;"> Jadwal Guru </button> <button id="student-view-btn" class="view-mode-btn px-5 sm:px-6 py-3 rounded-xl text-sm font-bold transition-all border touch-feedback touch-target whitespace-nowrap" style="background: rgba(30, 41, 59, 0.6); color: #94a3b8; border-color: rgba(148, 163, 184, 0.2);"> Jadwal Siswa </button>
+      </div>
+     </div><!-- Teacher Filter Tabs (Hidden - no filtering needed) -->
+     <div id="teacher-filters" class="hidden mb-4 sm:mb-6">
+     </div><!-- Student Class Selector -->
+     <div id="student-class-selector" class="hidden mb-4 sm:mb-6"><label class="block text-sm font-semibold text-slate-300 mb-2">Pilih Kelas:</label> <select id="class-select" class="w-full px-4 py-3 rounded-xl text-sm text-white border transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500 touch-target" style="background: rgba(30, 41, 59, 0.8); border-color: rgba(99, 102, 241, 0.3);"> <option value="">-- Pilih Kelas --</option> <option value="X TKJ 1">X TKJ 1</option> <option value="X TKJ 2">X TKJ 2</option> <option value="X TBSM">X TBSM</option> <option value="XI TKJ">XI TKJ</option> <option value="XI TBSM">XI TBSM</option> <option value="XII TKJ">XII TKJ</option> <option value="XII TBSM">XII TBSM</option> </select>
+     </div><!-- Teacher Cards Grid -->
+     <div id="teacher-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4 lg:gap-5"><!-- Cards will be generated by JavaScript -->
+     </div><!-- Student Schedule View -->
+     <div id="student-schedule-view" class="hidden"><!-- Schedule will be generated by JavaScript -->
+     </div><!-- No Results -->
+     <div id="no-results" class="hidden text-center py-12 sm:py-16">
+      <div class="text-6xl font-bold text-slate-600 mb-4">
+       :(
+      </div>
+      <p class="text-base sm:text-lg font-medium mt-4" style="color: #64748b;">Tidak ada hasil ditemukan</p>
+      <p class="text-sm" style="color: #475569;">Coba kata kunci pencarian lain</p>
+     </div>
+    </main><!-- Footer -->
+    <footer class="mt-8 border-t safe-bottom" style="background: rgba(15, 23, 42, 0.9); border-color: rgba(99, 102, 241, 0.2);">
+     <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-6 sm:py-8">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4"><!-- Logo & School Info -->
+       <div class="flex items-center gap-3"><img src="https://iili.io/KjIKMJ9.png" alt="Logo SMK YPPM TOMO" class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-contain bg-white p-2 flex-shrink-0" loading="lazy" onerror="console.error('Image failed to load:', this.src); this.style.background='linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'; this.style.padding='8px';">
+        <div>
+         <h3 class="text-sm sm:text-base font-bold text-white">SMK YPPM TOMO</h3>
+         <p class="text-xs text-slate-400">Sistem Jadwal Pelajaran</p>
+        </div>
+       </div><!-- Copyright -->
+       <div class="text-center sm:text-right">
+        <p class="text-xs sm:text-sm font-medium text-slate-300">© 2026 SMK YPPM TOMO</p>
+        <p class="text-xs text-slate-500 mt-1">All Rights Reserved</p>
+       </div>
+      </div><!-- Divider -->
+      <div class="mt-6 pt-4 border-t text-center" style="border-color: rgba(148, 163, 184, 0.1);">
+       <p class="text-xs text-slate-500">Developed by SMK YPPM TOMO • IT Department</p>
+      </div>
+     </div>
+    </footer><!-- Detail Modal -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 modal-backdrop" style="background: rgba(0, 0, 0, 0.8);">
+     <div class="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-2xl border scrollbar-thin fade-in" style="background: #1e293b; border-color: rgba(99, 102, 241, 0.3);">
+      <div class="sticky top-0 flex items-center justify-between p-4 sm:p-5 border-b backdrop-blur-xl" style="background: rgba(30, 41, 59, 0.95); border-color: rgba(99, 102, 241, 0.2);">
+       <h2 id="modal-title" class="text-base sm:text-lg font-bold text-white truncate pr-2">Detail Guru</h2><button id="close-modal" class="w-10 h-10 rounded-xl flex items-center justify-center transition-all touch-feedback touch-target flex-shrink-0 text-sm font-bold text-white" style="background: rgba(239, 68, 68, 0.2); color: #f87171;"> X </button>
+      </div>
+      <div id="modal-content" class="p-4 sm:p-5"><!-- Content will be generated by JavaScript -->
+      </div>
+     </div>
+    </div><!-- Schedule Modal -->
+    <div id="schedule-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 modal-backdrop" style="background: rgba(0, 0, 0, 0.8);">
+     <div class="w-full max-w-6xl max-h-[90vh] overflow-auto rounded-2xl border scrollbar-thin fade-in" style="background: #1e293b; border-color: rgba(99, 102, 241, 0.3);">
+      <div class="sticky top-0 flex items-center justify-between p-4 sm:p-5 border-b backdrop-blur-xl" style="background: rgba(30, 41, 59, 0.95); border-color: rgba(99, 102, 241, 0.2);">
+       <h2 id="schedule-modal-title" class="text-base sm:text-lg font-bold text-white truncate pr-2">Jadwal Mengajar</h2><button id="close-schedule-modal" class="w-10 h-10 rounded-xl flex items-center justify-center transition-all touch-feedback touch-target flex-shrink-0 text-sm font-bold text-white" style="background: rgba(239, 68, 68, 0.2); color: #f87171;"> X </button>
+      </div>
+      <div id="schedule-modal-content" class="p-4 sm:p-5"><!-- Content will be generated by JavaScript -->
+      </div>
+     </div>
+    </div>
+   </div><!-- End of main-app -->
+  </div><!-- End of app -->
+  <script>
+    // PWA Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        // Enhanced service worker with offline support
+        const swCode = `
+          const CACHE_NAME = 'jadwal-guru-v2';
+          const RUNTIME_CACHE = 'jadwal-guru-runtime';
+          const urlsToCache = [
+            '/',
+            'https://cdn.tailwindcss.com',
+            'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap',
+            'https://iili.io/KjIKMJ9.png'
+          ];
+
+          // Install event - cache core assets
+          self.addEventListener('install', event => {
+            self.skipWaiting();
+            event.waitUntil(
+              caches.open(CACHE_NAME)
+                .then(cache => {
+                  return cache.addAll(urlsToCache.map(url => new Request(url, { cache: 'reload' })));
+                })
+                .catch(err => console.log('Cache failed:', err))
+            );
+          });
+
+          // Activate event - clean up old caches
+          self.addEventListener('activate', event => {
+            event.waitUntil(
+              caches.keys().then(cacheNames => {
+                return Promise.all(
+                  cacheNames.map(cacheName => {
+                    if (cacheName !== CACHE_NAME && cacheName !== RUNTIME_CACHE) {
+                      return caches.delete(cacheName);
+                    }
+                  })
+                );
+              })
+            );
+            return self.clients.claim();
+          });
+
+          // Fetch event - serve from cache, fallback to network
+          self.addEventListener('fetch', event => {
+            if (event.request.method !== 'GET') return;
+
+            event.respondWith(
+              caches.match(event.request)
+                .then(cachedResponse => {
+                  if (cachedResponse) {
+                    return cachedResponse;
+                  }
+
+                  return fetch(event.request)
+                    .then(response => {
+                      if (!response || response.status !== 200 || response.type === 'error') {
+                        return response;
+                      }
+
+                      const responseToCache = response.clone();
+                      caches.open(RUNTIME_CACHE)
+                        .then(cache => {
+                          cache.put(event.request, responseToCache);
+                        });
+
+                      return response;
+                    })
+                    .catch(() => {
+                      // Return offline page or cached response
+                      return caches.match(event.request);
+                    });
+                })
+            );
+          });
+
+          // Background sync for future features
+          self.addEventListener('sync', event => {
+            if (event.tag === 'sync-schedules') {
+              event.waitUntil(syncSchedules());
+            }
+          });
+
+          async function syncSchedules() {
+            // Placeholder for future sync functionality
+            return Promise.resolve();
+          }
+        `;
+
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+
+        navigator.serviceWorker.register(swUrl)
+          .then(registration => {
+            console.log('✅ Service Worker registered successfully');
+            
+            // Check for updates periodically
+            setInterval(() => {
+              registration.update();
+            }, 60000); // Check every minute
+          })
+          .catch(err => console.log('❌ Service Worker registration failed:', err));
+      });
+    }
+
+    // Enhanced Web App Manifest
+    const manifestData = {
+      name: "Jadwal Pelajaran Guru SMK YPPM TOMO",
+      short_name: "Jadwal Guru",
+      description: "Aplikasi jadwal pelajaran guru untuk melihat jadwal mengajar lengkap dengan fitur offline",
+      start_url: "/",
+      scope: "/",
+      display: "standalone",
+      background_color: "#0f172a",
+      theme_color: "#6366f1",
+      orientation: "portrait-primary",
+      categories: ["education", "productivity"],
+      lang: "id",
+      dir: "ltr",
+      icons: [
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "72x72",
+          type: "image/png",
+          purpose: "any"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "96x96",
+          type: "image/png",
+          purpose: "any"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "128x128",
+          type: "image/png",
+          purpose: "any"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "144x144",
+          type: "image/png",
+          purpose: "any"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "152x152",
+          type: "image/png",
+          purpose: "any"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "192x192",
+          type: "image/png",
+          purpose: "any"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "384x384",
+          type: "image/png",
+          purpose: "any"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "any"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "192x192",
+          type: "image/png",
+          purpose: "maskable"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "512x512",
+          type: "image/png",
+          purpose: "maskable"
+        }
+      ],
+      screenshots: [
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "540x720",
+          type: "image/png",
+          form_factor: "narrow"
+        },
+        {
+          src: "https://iili.io/KjIKMJ9.png",
+          sizes: "1280x720",
+          type: "image/png",
+          form_factor: "wide"
+        }
+      ],
+      shortcuts: [
+        {
+          name: "Jadwal Guru",
+          short_name: "Guru",
+          description: "Lihat jadwal guru",
+          url: "/?view=teacher",
+          icons: [{ src: "https://iili.io/KjIKMJ9.png", sizes: "96x96" }]
+        },
+        {
+          name: "Jadwal Siswa",
+          short_name: "Siswa",
+          description: "Lihat jadwal siswa",
+          url: "/?view=student",
+          icons: [{ src: "https://iili.io/KjIKMJ9.png", sizes: "96x96" }]
+        }
+      ]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/json' });
+    const manifestURL = URL.createObjectURL(manifestBlob);
+    document.getElementById('manifest-placeholder').setAttribute('href', manifestURL);
+
+    // Install prompt handling
+    let deferredPrompt;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      
+      // Check if user previously dismissed
+      const dismissed = localStorage.getItem('installPromptDismissed');
+      if (!dismissed) {
+        document.getElementById('install-prompt').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('install-button').addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById('install-prompt').classList.add('hidden');
+      }
+    });
+
+    document.getElementById('dismiss-install').addEventListener('click', () => {
+      localStorage.setItem('installPromptDismissed', 'true');
+      document.getElementById('install-prompt').classList.add('hidden');
+    });
+
+    document.getElementById('close-install').addEventListener('click', () => {
+      document.getElementById('install-prompt').classList.add('hidden');
+    });
+
+    // Online/Offline detection
+    const offlineIndicator = document.getElementById('offline-indicator');
+    const connectionStatus = document.getElementById('connection-status');
+
+    function updateOnlineStatus() {
+      if (navigator.onLine) {
+        offlineIndicator.classList.remove('show');
+        connectionStatus.style.background = '#10b981';
+        connectionStatus.title = 'Online';
+      } else {
+        offlineIndicator.classList.add('show');
+        connectionStatus.style.background = '#ef4444';
+        connectionStatus.title = 'Offline';
+      }
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+    updateOnlineStatus();
+
+    // Full Schedule Data
+    const scheduleData = {
+      "SENIN": [
+        { time: "07.00-07.35", type: "UPC", classes: { "X TKJ 1": "UPACARA", "X TKJ 2": "UPACARA", "X TBSM": "UPACARA", "XI TKJ": "UPACARA", "XI TBSM": "UPACARA", "XII TKJ": "UPACARA", "XII TBSM": "UPACARA" }},
+        { time: "07.35-08.10", jam: 1, classes: { "X TKJ 1": "J1", "X TKJ 2": "B1", "X TBSM": "F1", "XI TKJ": "I1", "XI TBSM": "I1", "XII TKJ": "D5", "XII TBSM": "E1" }},
+        { time: "08.10-08.45", jam: 2, classes: { "X TKJ 1": "J1", "X TKJ 2": "B1", "X TBSM": "F1", "XI TKJ": "I1", "XI TBSM": "I1", "XII TKJ": "D5", "XII TBSM": "E1" }},
+        { time: "08.45-09.20", jam: 3, classes: { "X TKJ 1": "C1", "X TKJ 2": "D1", "X TBSM": "J1", "XI TKJ": "G3", "XI TBSM": "B1", "XII TKJ": "F2", "XII TBSM": "E1" }},
+        { time: "09.20-09.50", type: "IST", classes: { "X TKJ 1": "ISTIRAHAT", "X TKJ 2": "ISTIRAHAT", "X TBSM": "ISTIRAHAT", "XI TKJ": "ISTIRAHAT", "XI TBSM": "ISTIRAHAT", "XII TKJ": "ISTIRAHAT", "XII TBSM": "ISTIRAHAT" }},
+        { time: "09.50-10.25", jam: 4, classes: { "X TKJ 1": "C1", "X TKJ 2": "D1", "X TBSM": "J1", "XI TKJ": "G3", "XI TBSM": "B1", "XII TKJ": "F2", "XII TBSM": "I3" }},
+        { time: "10.25-11.00", jam: 5, classes: { "X TKJ 1": "B1", "X TKJ 2": "J3", "X TBSM": "E2", "XI TKJ": "D5", "XI TBSM": "A2", "XII TKJ": "C3", "XII TBSM": "I3" }},
+        { time: "11.00-11.35", jam: 6, classes: { "X TKJ 1": "B1", "X TKJ 2": "J3", "X TBSM": "E2", "XI TKJ": "D5", "XI TBSM": "A2", "XII TKJ": "C3", "XII TBSM": "I2" }},
+        { time: "11.35-12.15", type: "IST", classes: { "X TKJ 1": "SHOLAT DZUHUR", "X TKJ 2": "SHOLAT DZUHUR", "X TBSM": "SHOLAT DZUHUR", "XI TKJ": "SHOLAT DZUHUR", "XI TBSM": "SHOLAT DZUHUR", "XII TKJ": "SHOLAT DZUHUR", "XII TBSM": "SHOLAT DZUHUR" }},
+        { time: "12.15-12.50", jam: 7, classes: { "X TKJ 1": "E2", "X TKJ 2": "G1", "X TBSM": "B1", "XI TKJ": "F3", "XI TBSM": "A2", "XII TKJ": "C4", "XII TBSM": "I2" }},
+        { time: "12.50-13.25", jam: 8, classes: { "X TKJ 1": "E2", "X TKJ 2": "G1", "X TBSM": "B1", "XI TKJ": "F3", "XI TBSM": "A2", "XII TKJ": "C4", "XII TBSM": "A2" }},
+        { time: "13.25-14.00", jam: 9, classes: { "X TKJ 1": "C1", "X TKJ 2": "J4", "X TBSM": "G2", "XI TKJ": "D2", "XI TBSM": "E1", "XII TKJ": "I2", "XII TBSM": "A1" }},
+        { time: "14.00-14.35", jam: 10, classes: { "X TKJ 1": "C1", "X TKJ 2": "J4", "X TBSM": "G2", "XI TKJ": "D2", "XI TBSM": "E1", "XII TKJ": "I2", "XII TBSM": "A1" }}
+      ],
+      "SELASA": [
+        { time: "07.00-07.35", jam: 1, classes: { "X TKJ 1": "E2", "X TKJ 2": "F3", "X TBSM": "B1", "XI TKJ": "G3", "XI TBSM": "I3", "XII TKJ": "C4", "XII TBSM": "A2" }},
+        { time: "07.35-08.10", jam: 2, classes: { "X TKJ 1": "E2", "X TKJ 2": "F3", "X TBSM": "B1", "XI TKJ": "G3", "XI TBSM": "I3", "XII TKJ": "C4", "XII TBSM": "A2" }},
+        { time: "08.10-08.45", jam: 3, classes: { "X TKJ 1": "C1", "X TKJ 2": "J1", "X TBSM": "F1", "XI TKJ": "D3", "XI TBSM": "G3", "XII TKJ": "I2", "XII TBSM": "A1" }},
+        { time: "08.45-09.20", jam: 4, classes: { "X TKJ 1": "C1", "X TKJ 2": "J1", "X TBSM": "F1", "XI TKJ": "D3", "XI TBSM": "G3", "XII TKJ": "I2", "XII TBSM": "A1" }},
+        { time: "09.20-09.50", type: "IST", classes: { "X TKJ 1": "ISTIRAHAT", "X TKJ 2": "ISTIRAHAT", "X TBSM": "ISTIRAHAT", "XI TKJ": "ISTIRAHAT", "XI TBSM": "ISTIRAHAT", "XII TKJ": "ISTIRAHAT", "XII TBSM": "ISTIRAHAT" }},
+        { time: "09.50-10.25", jam: 5, classes: { "X TKJ 1": "C1", "X TKJ 2": "E1", "X TBSM": "J2", "XI TKJ": "G4", "XI TBSM": "F1", "XII TKJ": "D5", "XII TBSM": "I3" }},
+        { time: "10.25-11.00", jam: 6, classes: { "X TKJ 1": "C1", "X TKJ 2": "E1", "X TBSM": "J2", "XI TKJ": "G4", "XI TBSM": "F1", "XII TKJ": "D5", "XII TBSM": "I3" }},
+        { time: "11.00-11.35", jam: 7, classes: { "X TKJ 1": "J1", "X TKJ 2": "E1", "X TBSM": "G2", "XI TKJ": "C5", "XI TBSM": "A1", "XII TKJ": "F2", "XII TBSM": "B1" }},
+        { time: "11.35-12.15", type: "IST", classes: { "X TKJ 1": "SHOLAT DZUHUR", "X TKJ 2": "SHOLAT DZUHUR", "X TBSM": "SHOLAT DZUHUR", "XI TKJ": "SHOLAT DZUHUR", "XI TBSM": "SHOLAT DZUHUR", "XII TKJ": "SHOLAT DZUHUR", "XII TBSM": "SHOLAT DZUHUR" }},
+        { time: "12.15-12.50", jam: 8, classes: { "X TKJ 1": "J1", "X TKJ 2": "D1", "X TBSM": "G2", "XI TKJ": "C5", "XI TBSM": "A1", "XII TKJ": "F2", "XII TBSM": "B1" }},
+        { time: "12.50-13.25", jam: 9, classes: { "X TKJ 1": "G1", "X TKJ 2": "D1", "X TBSM": "E2", "XI TKJ": "B1", "XI TBSM": "A1", "XII TKJ": "C3", "XII TBSM": "F2" }},
+        { time: "13.25-14.00", jam: 10, classes: { "X TKJ 1": "G1", "X TKJ 2": "D1", "X TBSM": "E2", "XI TKJ": "B1", "XI TBSM": "A1", "XII TKJ": "C3", "XII TBSM": "F2" }}
+      ],
+      "RABU": [
+        { time: "07.00-07.35", jam: 1, classes: { "X TKJ 1": "I1", "X TKJ 2": "I1", "X TBSM": "I1", "XI TKJ": "G1", "XI TBSM": "F1", "XII TKJ": "C4", "XII TBSM": "A1" }},
+        { time: "07.35-08.10", jam: 2, classes: { "X TKJ 1": "I1", "X TKJ 2": "I1", "X TBSM": "I1", "XI TKJ": "G1", "XI TBSM": "F1", "XII TKJ": "C4", "XII TBSM": "A1" }},
+        { time: "08.10-08.45", jam: 3, classes: { "X TKJ 1": "I1", "X TKJ 2": "I1", "X TBSM": "I1", "XI TKJ": "E1", "XI TBSM": "A2", "XII TKJ": "C4", "XII TBSM": "B2" }},
+        { time: "08.45-09.20", jam: 4, classes: { "X TKJ 1": "G1", "X TKJ 2": "D1", "X TBSM": "J3", "XI TKJ": "E1", "XI TBSM": "A2", "XII TKJ": "C4", "XII TBSM": "B2" }},
+        { time: "09.20-09.50", type: "IST", classes: { "X TKJ 1": "ISTIRAHAT", "X TKJ 2": "ISTIRAHAT", "X TBSM": "ISTIRAHAT", "XI TKJ": "ISTIRAHAT", "XI TBSM": "ISTIRAHAT", "XII TKJ": "ISTIRAHAT", "XII TBSM": "ISTIRAHAT" }},
+        { time: "09.50-10.25", jam: 5, classes: { "X TKJ 1": "G1", "X TKJ 2": "D1", "X TBSM": "J3", "XI TKJ": "E1", "XI TBSM": "A2", "XII TKJ": "C4", "XII TBSM": "F2" }},
+        { time: "10.25-11.00", jam: 6, classes: { "X TKJ 1": "J2", "X TKJ 2": "D1", "X TBSM": "E2", "XI TKJ": "C5", "XI TBSM": "G3", "XII TKJ": "B2", "XII TBSM": "F2" }},
+        { time: "11.00-11.35", jam: 7, classes: { "X TKJ 1": "J2", "X TKJ 2": "D1", "X TBSM": "E2", "XI TKJ": "C5", "XI TBSM": "G3", "XII TKJ": "B2", "XII TBSM": "F2" }},
+        { time: "11.35-12.15", type: "IST", classes: { "X TKJ 1": "SHOLAT DZUHUR", "X TKJ 2": "SHOLAT DZUHUR", "X TBSM": "SHOLAT DZUHUR", "XI TKJ": "SHOLAT DZUHUR", "XI TBSM": "SHOLAT DZUHUR", "XII TKJ": "SHOLAT DZUHUR", "XII TBSM": "SHOLAT DZUHUR" }},
+        { time: "12.15-12.50", jam: 8, classes: { "X TKJ 1": "C1", "X TKJ 2": "J2", "X TBSM": "G2", "XI TKJ": "B2", "XI TBSM": "F3", "XII TKJ": "D5", "XII TBSM": "A2" }},
+        { time: "12.50-13.25", jam: 9, classes: { "X TKJ 1": "C1", "X TKJ 2": "J2", "X TBSM": "G2", "XI TKJ": "B2", "XI TBSM": "F3", "XII TKJ": "D5", "XII TBSM": "A2" }},
+        { time: "13.25-14.00", jam: 10, classes: { "X TKJ 1": "J4", "X TKJ 2": "E2", "X TBSM": "G2", "XI TKJ": "D4", "XI TBSM": "B2", "XII TKJ": "F2", "XII TBSM": "I3" }},
+        { time: "14.00-14.35", jam: 11, classes: { "X TKJ 1": "J4", "X TKJ 2": "E2", "X TBSM": "G2", "XI TKJ": "D4", "XI TBSM": "B2", "XII TKJ": "F2", "XII TBSM": "I3" }}
+      ],
+      "KAMIS": [
+        { time: "07.00-07.35", jam: 1, classes: { "X TKJ 1": "H1", "X TKJ 2": "H1", "X TBSM": "H1", "XI TKJ": "D5", "XI TBSM": "A2", "XII TKJ": "E1", "XII TBSM": "B1" }},
+        { time: "07.35-08.10", jam: 2, classes: { "X TKJ 1": "H1", "X TKJ 2": "H1", "X TBSM": "H1", "XI TKJ": "D5", "XI TBSM": "A2", "XII TKJ": "E1", "XII TBSM": "B1" }},
+        { time: "08.10-08.45", jam: 3, classes: { "X TKJ 1": "H1", "X TKJ 2": "H1", "X TBSM": "H1", "XI TKJ": "B1", "XI TBSM": "G4", "XII TKJ": "E1", "XII TBSM": "A2" }},
+        { time: "08.45-09.20", jam: 4, classes: { "X TKJ 1": "H1", "X TKJ 2": "H1", "X TBSM": "H1", "XI TKJ": "B1", "XI TBSM": "G4", "XII TKJ": "C3", "XII TBSM": "A2" }},
+        { time: "09.20-09.50", type: "IST", classes: { "X TKJ 1": "ISTIRAHAT", "X TKJ 2": "ISTIRAHAT", "X TBSM": "ISTIRAHAT", "XI TKJ": "ISTIRAHAT", "XI TBSM": "ISTIRAHAT", "XII TKJ": "ISTIRAHAT", "XII TBSM": "ISTIRAHAT" }},
+        { time: "09.50-10.25", jam: 5, classes: { "X TKJ 1": "B1", "X TKJ 2": "J1", "X TBSM": "E1", "XI TKJ": "H1", "XI TBSM": "I3", "XII TKJ": "C3", "XII TBSM": "F2" }},
+        { time: "10.25-11.00", jam: 6, classes: { "X TKJ 1": "B1", "X TKJ 2": "J1", "X TBSM": "E1", "XI TKJ": "H1", "XI TBSM": "I3", "XII TKJ": "G1", "XII TBSM": "F2" }},
+        { time: "11.00-11.35", jam: 7, classes: { "X TKJ 1": "J3", "X TKJ 2": "D1", "X TBSM": "E1", "XI TKJ": "H1", "XI TBSM": "I3", "XII TKJ": "G1", "XII TBSM": "F2" }},
+        { time: "11.35-12.15", type: "IST", classes: { "X TKJ 1": "SHOLAT DZUHUR", "X TKJ 2": "SHOLAT DZUHUR", "X TBSM": "SHOLAT DZUHUR", "XI TKJ": "SHOLAT DZUHUR", "XI TBSM": "SHOLAT DZUHUR", "XII TKJ": "SHOLAT DZUHUR", "XII TBSM": "SHOLAT DZUHUR" }},
+        { time: "12.15-12.50", jam: 8, classes: { "X TKJ 1": "J3", "X TKJ 2": "D1", "X TBSM": "G2", "XI TKJ": "C6", "XI TBSM": "I3", "XII TKJ": "B1", "XII TBSM": "F1" }},
+        { time: "12.50-13.25", jam: 9, classes: { "X TKJ 1": "E1", "X TKJ 2": "D1", "X TBSM": "G2", "XI TKJ": "C6", "XI TBSM": "H1", "XII TKJ": "B1", "XII TBSM": "F1" }},
+        { time: "13.25-14.00", jam: 10, classes: { "X TKJ 1": "E1", "X TKJ 2": "B1", "X TBSM": "J4", "XI TKJ": "C6", "XI TBSM": "H1", "XII TKJ": "F2", "XII TBSM": "A1" }},
+        { time: "14.00-14.35", jam: 11, classes: { "X TKJ 1": "E1", "X TKJ 2": "B1", "X TBSM": "J4", "XI TKJ": "C6", "XI TBSM": "H1", "XII TKJ": "F2", "XII TBSM": "A1" }}
+      ],
+      "JUMAT": [
+        { time: "07.00-07.35", type: "PEM", classes: { "X TKJ 1": "PEMBIASAAN JUMAT BERKAH", "X TKJ 2": "PEMBIASAAN JUMAT BERKAH", "X TBSM": "PEMBIASAAN JUMAT BERKAH", "XI TKJ": "PEMBIASAAN JUMAT BERKAH", "XI TBSM": "PEMBIASAAN JUMAT BERKAH", "XII TKJ": "PEMBIASAAN JUMAT BERKAH", "XII TBSM": "PEMBIASAAN JUMAT BERKAH" }},
+        { time: "07.35-08.10", jam: 1, classes: { "X TKJ 1": "C1", "X TKJ 2": "E2", "X TBSM": "J1", "XI TKJ": "F1", "XI TBSM": "B1", "XII TKJ": "H1", "XII TBSM": "I2" }},
+        { time: "08.10-08.45", jam: 2, classes: { "X TKJ 1": "C1", "X TKJ 2": "E2", "X TBSM": "J1", "XI TKJ": "F1", "XI TBSM": "B1", "XII TKJ": "H1", "XII TBSM": "I2" }},
+        { time: "08.45-09.20", jam: 3, classes: { "X TKJ 1": "F3", "X TKJ 2": "E2", "X TBSM": "G2", "XI TKJ": "D4", "XI TBSM": "A1", "XII TKJ": "H1", "XII TBSM": "I2" }},
+        { time: "09.20-09.50", type: "IST", classes: { "X TKJ 1": "ISTIRAHAT", "X TKJ 2": "ISTIRAHAT", "X TBSM": "ISTIRAHAT", "XI TKJ": "ISTIRAHAT", "XI TBSM": "ISTIRAHAT", "XII TKJ": "ISTIRAHAT", "XII TBSM": "ISTIRAHAT" }},
+        { time: "09.50-10.25", jam: 4, classes: { "X TKJ 1": "F3", "X TKJ 2": "E2", "X TBSM": "G2", "XI TKJ": "D2", "XI TBSM": "A1", "XII TKJ": "B1", "XII TBSM": "H1" }},
+        { time: "10.25-11.00", jam: 5, classes: { "X TKJ 1": "E2", "X TKJ 2": "G1", "X TBSM": "F3", "XI TKJ": "D3", "XI TBSM": "A1", "XII TKJ": "B1", "XII TBSM": "H1" }},
+        { time: "11.00-11.35", jam: 6, classes: { "X TKJ 1": "E2", "X TKJ 2": "G1", "X TBSM": "F3", "XI TKJ": "D4", "XI TBSM": "A1", "XII TKJ": "B1", "XII TBSM": "H1" }}
+      ]
+    };
+
+    // Teacher Data
+    const teacherData = [
+      {
+        code: "A",
+        name: "Sawali",
+        totalHours: 34,
+        subjects: [
+          { code: "A1", name: "Pemeliharaan Mesin Sepeda Motor", hours: { "XI TBSM": 8, "XII TBSM": 10 }, total: 18 },
+          { code: "A2", name: "Pemeliharaan Kelistrikan Sepeda Motor", hours: { "XI TBSM": 9, "XII TBSM": 7 }, total: 16 }
+        ]
+      },
+      {
+        code: "B",
+        name: "Ajeng Saputri, S.S.",
+        totalHours: 36,
+        subjects: [
+          { code: "B1", name: "Bahasa Inggris", hours: { "X TKJ 1": 4, "X TKJ 2": 4, "X TBSM": 4, "XI TKJ": 4, "XI TBSM": 4, "XII TKJ": 4, "XII TBSM": 4 }, total: 28 },
+          { code: "B2", name: "Pendidikan Pancasila Dan Kewarganegaraan", hours: { "XI TKJ": 2, "XI TBSM": 2, "XII TKJ": 2, "XII TBSM": 2 }, total: 8 }
+        ]
+      },
+      {
+        code: "C",
+        name: "Bambang Liman Maulana, S.Kom.",
+        totalHours: 36,
+        subjects: [
+          { code: "C1", name: "Dasar-Dasar Program Keahlian TKJ", hours: { "X TKJ 1": 12 }, total: 12 },
+          { code: "C3", name: "Teknologi Layanan Jaringan", hours: { "XII TKJ": 6 }, total: 6 },
+          { code: "C4", name: "Administrasi Infrastruktur Jaringan", hours: { "XII TKJ": 9 }, total: 9 },
+          { code: "C5", name: "Desain Grafis", hours: { "XI TKJ": 5 }, total: 5 },
+          { code: "C6", name: "Keamanan Jaringan", hours: { "XI TKJ": 4 }, total: 4 }
+        ]
+      },
+      {
+        code: "D",
+        name: "Hadi Supriadi, S.Kom.",
+        totalHours: 31,
+        subjects: [
+          { code: "D1", name: "Dasar-Dasar Program Keahlian TKJ", hours: { "X TKJ 2": 12 }, total: 12 },
+          { code: "D2", name: "Perencanaan Dan Pengalamatan Jaringan", hours: { "XI TKJ": 3 }, total: 3 },
+          { code: "D3", name: "Pemasangan Dan Konfigurasi Perangkat Jaringan", hours: { "XI TKJ": 3 }, total: 3 },
+          { code: "D4", name: "Teknologi Jaringan Kabel Dan Nirkabel", hours: { "XI TKJ": 3 }, total: 3 },
+          { code: "D5", name: "Administrasi Sistem Jaringan", hours: { "XI TKJ": 4, "XII TKJ": 6 }, total: 10 }
+        ]
+      },
+      {
+        code: "E",
+        name: "Suci Indah Novianty, S.Pd.",
+        totalHours: 39,
+        subjects: [
+          { code: "E1", name: "Pendidikan Agama Islam", hours: { "X TKJ 1": 3, "X TKJ 2": 3, "X TBSM": 3, "XI TKJ": 3, "XI TBSM": 3, "XII TKJ": 3, "XII TBSM": 3 }, total: 21 },
+          { code: "E2", name: "Projek Ilmu Pengetahuan Alam dan Sosial", hours: { "X TKJ 1": 6, "X TKJ 2": 6, "X TBSM": 6 }, total: 18 }
+        ]
+      },
+      {
+        code: "F",
+        name: "Alih Nurningsih, S.Pd.",
+        totalHours: 35,
+        subjects: [
+          { code: "F1", name: "Bahasa Indonesia", hours: { "X TBSM": 4, "XI TBSM": 3, "XII TBSM": 2 }, total: 9 },
+          { code: "F2", name: "Produk Kreatif dan Kewirausahaan", hours: { "XII TKJ": 8, "XII TBSM": 8 }, total: 16 },
+          { code: "F3", name: "Sejarah Indonesia", hours: { "X TKJ 1": 2, "X TKJ 2": 2, "X TBSM": 2, "XI TKJ": 2, "XI TBSM": 2 }, total: 10 }
+        ]
+      },
+      {
+        code: "G",
+        name: "Indra Mulyana, S.Pd.",
+        totalHours: 39,
+        subjects: [
+          { code: "G1", name: "Bahasa Indonesia", hours: { "X TKJ 1": 4, "X TKJ 2": 4, "XI TKJ": 3, "XII TKJ": 2 }, total: 13 },
+          { code: "G2", name: "Dasar-Dasar Program Keahlian TSM", hours: { "X TBSM": 12 }, total: 12 },
+          { code: "G3", name: "Produk Kreatif dan Kewirausahaan", hours: { "XI TKJ": 5, "XI TBSM": 5 }, total: 10 },
+          { code: "G4", name: "Bahasa Sunda Kelas XI", hours: { "XI TKJ": 2, "XI TBSM": 2 }, total: 4 }
+        ]
+      },
+      {
+        code: "H",
+        name: "Encep Syafaat Multazam, ST.",
+        totalHours: 24,
+        subjects: [
+          { code: "H1", name: "Matematika", hours: { "X TKJ 1": 4, "X TKJ 2": 4, "X TBSM": 4, "XI TKJ": 3, "XI TBSM": 3, "XII TKJ": 3, "XII TBSM": 3 }, total: 24 }
+        ]
+      },
+      {
+        code: "I",
+        name: "Akus Kustandi, S.S.",
+        totalHours: 33,
+        subjects: [
+          { code: "I1", name: "Pendidikan Jasmani Olahraga dan Kesehatan", hours: { "X TKJ 1": 3, "X TKJ 2": 3, "X TBSM": 3, "XI TKJ": 2, "XI TBSM": 2 }, total: 13 },
+          { code: "I2", name: "Sastra Jepang", hours: { "XII TKJ": 4, "XII TBSM": 4 }, total: 8 },
+          { code: "I3", name: "Pemeliharaan Sasis Sepeda Motor", hours: { "XI TBSM": 6, "XII TBSM": 6 }, total: 12 }
+        ]
+      },
+      {
+        code: "J",
+        name: "Azizah Nurzakiah, S.Kom.",
+        totalHours: 30,
+        subjects: [
+          { code: "J1", name: "Informatika", hours: { "X TKJ 1": 4, "X TKJ 2": 4, "X TBSM": 4 }, total: 12 },
+          { code: "J2", name: "Pendidikan Pancasila", hours: { "X TKJ 1": 2, "X TKJ 2": 2, "X TBSM": 2 }, total: 6 },
+          { code: "J3", name: "Seni Budaya", hours: { "X TKJ 1": 2, "X TKJ 2": 2, "X TBSM": 2 }, total: 6 },
+          { code: "J4", name: "Bahasa Sunda Kelas X", hours: { "X TKJ 1": 2, "X TKJ 2": 2, "X TBSM": 2 }, total: 6 }
+        ]
+      }
+    ];
+
+    // Color palette for subjects
+    const subjectColors = [
+      { bg: "rgba(99, 102, 241, 0.15)", border: "rgba(99, 102, 241, 0.4)", text: "#a5b4fc" },
+      { bg: "rgba(16, 185, 129, 0.15)", border: "rgba(16, 185, 129, 0.4)", text: "#6ee7b7" },
+      { bg: "rgba(245, 158, 11, 0.15)", border: "rgba(245, 158, 11, 0.4)", text: "#fcd34d" },
+      { bg: "rgba(236, 72, 153, 0.15)", border: "rgba(236, 72, 153, 0.4)", text: "#f9a8d4" },
+      { bg: "rgba(139, 92, 246, 0.15)", border: "rgba(139, 92, 246, 0.4)", text: "#c4b5fd" },
+      { bg: "rgba(6, 182, 212, 0.15)", border: "rgba(6, 182, 212, 0.4)", text: "#67e8f9" }
+    ];
+
+    let searchQuery = "";
+    let currentView = "teacher"; // "teacher" or "student"
+    let selectedClass = "";
+    let userRole = ""; // "guru" or "siswa"
+
+    // Login function
+    function login(role) {
+      userRole = role;
+      localStorage.setItem('userRole', role);
+      
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app').classList.remove('hidden');
+      
+      // Update UI based on role
+      updateUIForRole();
+      
+      // Hide/show appropriate elements based on role
+      const teacherViewBtn = document.getElementById('teacher-view-btn');
+      const studentViewBtn = document.getElementById('student-view-btn');
+      const viewModeTabs = teacherViewBtn.closest('.mb-4.sm\\:mb-5');
+      
+      if (role === 'siswa') {
+        // Hide view mode tabs for students
+        viewModeTabs.classList.add('hidden');
+        // Switch to student view automatically
+        currentView = "student";
+        document.getElementById('teacher-filters').classList.add('hidden');
+        document.getElementById('student-class-selector').classList.remove('hidden');
+        document.getElementById('teacher-grid').classList.add('hidden');
+        document.getElementById('student-schedule-view').classList.remove('hidden');
+        document.getElementById('search-input').placeholder = "Cari mata pelajaran...";
+        renderStudentSchedule();
+      } else {
+        // Show view mode tabs for teachers (but they can see both views)
+        viewModeTabs.classList.remove('hidden');
+        currentView = "teacher";
+        document.getElementById('teacher-filters').classList.add('hidden');
+        document.getElementById('student-class-selector').classList.add('hidden');
+        document.getElementById('teacher-grid').classList.remove('hidden');
+        document.getElementById('student-schedule-view').classList.add('hidden');
+        document.getElementById('search-input').placeholder = "Cari guru atau mapel...";
+        renderTeacherCards();
+      }
+    }
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem('userRole');
+      userRole = "";
+      
+      document.getElementById('main-app').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      
+      // Reset UI
+      document.getElementById('user-badge').classList.add('hidden');
+      document.getElementById('logout-btn').classList.add('hidden');
+      
+      // Reset views
+      currentView = "teacher";
+      selectedClass = "";
+      document.getElementById('class-select').value = "";
+    }
+
+    // Update UI based on user role
+    function updateUIForRole() {
+      const userBadge = document.getElementById('user-badge');
+      const userRoleText = document.getElementById('user-role-text');
+      const logoutBtn = document.getElementById('logout-btn');
+      
+      if (userRole === 'guru') {
+        userBadge.style.background = 'rgba(139, 92, 246, 0.2)';
+        userBadge.style.color = '#c4b5fd';
+        userRoleText.textContent = 'Guru';
+      } else if (userRole === 'siswa') {
+        userBadge.style.background = 'rgba(16, 185, 129, 0.2)';
+        userBadge.style.color = '#6ee7b7';
+        userRoleText.textContent = 'Siswa';
+      }
+      
+      userBadge.classList.remove('hidden');
+      logoutBtn.classList.remove('hidden');
+    }
+
+    // Check login status on page load
+    function checkLoginStatus() {
+      const savedRole = localStorage.getItem('userRole');
+      if (savedRole) {
+        login(savedRole);
+      }
+    }
+
+    // Add logout button event listener
+    document.getElementById('logout-btn').addEventListener('click', logout);
+
+    // Default config
+    const defaultConfig = {
+      app_title: "Jadwal Pelajaran Guru",
+      school_name: "SMK YPPM TOMO"
+    };
+
+    // Render teacher cards
+    function renderTeacherCards() {
+      const grid = document.getElementById("teacher-grid");
+      const noResults = document.getElementById("no-results");
+      
+      let filteredData = teacherData.filter(teacher => {
+        const searchMatch = searchQuery === "" || 
+          teacher.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          teacher.subjects.some(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()));
+        
+        return searchMatch;
+      });
+
+      if (filteredData.length === 0) {
+        grid.innerHTML = "";
+        noResults.classList.remove("hidden");
+        return;
+      }
+
+      noResults.classList.add("hidden");
+      
+      grid.innerHTML = filteredData.map((teacher, idx) => {
+        const colorIdx = idx % subjectColors.length;
+        const color = subjectColors[colorIdx];
+        
+        return `
+          <div class="teacher-card rounded-2xl p-4 sm:p-5 border cursor-pointer transition-all hover-lift touch-feedback fade-in" 
+            style="background: rgba(30, 41, 59, 0.7); border-color: ${color.border}; animation-delay: ${idx * 0.05}s;"
+            onclick="showTeacherDetail('${teacher.code}')">
+            
+            <div class="flex items-start justify-between mb-4">
+              <div class="flex items-center gap-3 flex-1 min-w-0">
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center text-lg sm:text-xl font-bold flex-shrink-0" 
+                  style="background: ${color.bg}; color: ${color.text};">
+                  ${teacher.code}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-bold text-white text-sm sm:text-base leading-tight truncate">${teacher.name}</h3>
+                  <p class="text-xs text-slate-400 mt-1">${teacher.subjects.length} Mata Pelajaran</p>
+                </div>
+              </div>
+              <div class="px-3 py-2 rounded-lg text-center flex-shrink-0 ml-2" style="background: ${color.bg};">
+                <p class="text-xl sm:text-2xl font-bold leading-none" style="color: ${color.text};">${teacher.totalHours}</p>
+                <p class="text-[10px] uppercase tracking-wide mt-1" style="color: #94a3b8;">Jam</p>
+              </div>
+            </div>
+            
+            <div class="space-y-2">
+              ${teacher.subjects.slice(0, 3).map(subject => `
+                <div class="flex items-center justify-between py-2 px-3 rounded-lg" style="background: rgba(15, 23, 42, 0.5);">
+                  <div class="flex items-center gap-2 flex-1 min-w-0">
+                    <span class="text-[10px] font-semibold px-2 py-1 rounded flex-shrink-0" style="background: ${color.bg}; color: ${color.text};">${subject.code}</span>
+                    <span class="text-xs text-slate-300 truncate">${subject.name}</span>
+                  </div>
+                  <span class="text-xs font-semibold ml-2 flex-shrink-0" style="color: ${color.text};">${subject.total}j</span>
+                </div>
+              `).join("")}
+              ${teacher.subjects.length > 3 ? `
+                <p class="text-xs text-center pt-1" style="color: #64748b;">+${teacher.subjects.length - 3} mapel lainnya</p>
+              ` : ""}
+            </div>
+            
+            <div class="mt-4 pt-3 border-t flex items-center justify-between gap-2" style="border-color: rgba(148, 163, 184, 0.1);">
+              <span class="text-xs flex items-center gap-1.5" style="color: #64748b;">
+                <span>Tap untuk detail</span>
+                <span>→</span>
+              </span>
+              <button onclick="event.stopPropagation(); showScheduleModal('${teacher.code}')" class="px-3 py-2 rounded-lg text-xs font-semibold transition-all touch-feedback touch-target" style="background: ${color.bg}; color: ${color.text}; border: 1px solid ${color.border};">
+                Jadwal
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Show teacher detail modal
+    function showTeacherDetail(code) {
+      const teacher = teacherData.find(t => t.code === code);
+      if (!teacher) return;
+
+      const modal = document.getElementById("detail-modal");
+      const modalTitle = document.getElementById("modal-title");
+      const modalContent = document.getElementById("modal-content");
+
+      modalTitle.textContent = teacher.name;
+      
+      const colorIdx = teacherData.indexOf(teacher) % subjectColors.length;
+      const color = subjectColors[colorIdx];
+
+      modalContent.innerHTML = `
+        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 mb-6 p-4 rounded-xl" style="background: rgba(15, 23, 42, 0.5);">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl flex items-center justify-center text-2xl sm:text-3xl font-bold flex-shrink-0" 
+            style="background: ${color.bg}; color: ${color.text};">
+            ${teacher.code}
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 class="text-lg sm:text-xl font-bold text-white truncate">${teacher.name}</h3>
+            <p class="text-sm text-slate-400 mt-1">Kode Guru: ${teacher.code}</p>
+            <div class="flex flex-wrap items-center gap-2 mt-3">
+              <span class="text-xs px-3 py-1.5 rounded-lg whitespace-nowrap font-medium" style="background: ${color.bg}; color: ${color.text};">
+                ${teacher.subjects.length} Mata Pelajaran
+              </span>
+              <span class="text-xs px-3 py-1.5 rounded-lg whitespace-nowrap font-medium" style="background: rgba(16, 185, 129, 0.15); color: #6ee7b7;">
+                ${teacher.totalHours} Jam/Minggu
+              </span>
+            </div>
+          </div>
+        </div>
+        
+        <h4 class="text-sm font-bold text-white mb-3">Daftar Mata Pelajaran</h4>
+        <div class="space-y-3">
+          ${teacher.subjects.map((subject, sIdx) => {
+            const sColor = subjectColors[sIdx % subjectColors.length];
+            return `
+              <div class="rounded-xl border p-4" style="background: rgba(15, 23, 42, 0.5); border-color: ${sColor.border};">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+                  <div class="flex items-center gap-2 flex-1 min-w-0">
+                    <span class="text-xs font-semibold px-2 py-1 rounded flex-shrink-0" style="background: ${sColor.bg}; color: ${sColor.text};">${subject.code}</span>
+                    <span class="text-sm font-semibold text-white truncate">${subject.name}</span>
+                  </div>
+                  <span class="text-sm font-bold flex-shrink-0" style="color: ${sColor.text};">${subject.total} jam</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  ${Object.entries(subject.hours).map(([kelas, jam]) => `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-lg" style="background: rgba(30, 41, 59, 0.5);">
+                      <span class="text-xs truncate pr-1 text-slate-300">${kelas}</span>
+                      <span class="text-xs font-semibold flex-shrink-0" style="color: ${sColor.text};">${jam}j</span>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close detail modal
+    document.getElementById("close-modal").addEventListener("click", () => {
+      const modal = document.getElementById("detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = '';
+    });
+
+    document.getElementById("detail-modal").addEventListener("click", (e) => {
+      if (e.target.id === "detail-modal") {
+        e.target.classList.add("hidden");
+        e.target.classList.remove("flex");
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Show schedule modal
+    function showScheduleModal(teacherCode) {
+      const teacher = teacherData.find(t => t.code === teacherCode);
+      if (!teacher) return;
+
+      const modal = document.getElementById("schedule-modal");
+      const modalTitle = document.getElementById("schedule-modal-title");
+      const modalContent = document.getElementById("schedule-modal-content");
+
+      modalTitle.textContent = `Jadwal - ${teacher.name}`;
+      
+      const colorIdx = teacherData.indexOf(teacher) % subjectColors.length;
+      const color = subjectColors[colorIdx];
+
+      const teacherSubjectCodes = teacher.subjects.map(s => s.code);
+      const days = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT"];
+      
+      let scheduleHTML = `
+        <div class="mb-4 p-4 rounded-xl" style="background: rgba(15, 23, 42, 0.5);">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-xl flex items-center justify-center text-xl font-bold" style="background: ${color.bg}; color: ${color.text};">
+              ${teacher.code}
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white">${teacher.name}</h3>
+              <p class="text-sm text-slate-400">${teacher.totalHours} Jam/Minggu</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+      `;
+
+      days.forEach((day, dayIdx) => {
+        const daySchedule = scheduleData[day];
+        const teacherSlots = daySchedule.filter(slot => {
+          return Object.values(slot.classes).some(code => teacherSubjectCodes.includes(code));
+        });
+
+        if (teacherSlots.length === 0) return;
+
+        const dayColor = subjectColors[dayIdx % subjectColors.length];
+
+        scheduleHTML += `
+          <div class="rounded-xl border p-4" style="background: rgba(15, 23, 42, 0.5); border-color: ${dayColor.border};">
+            <h4 class="text-sm sm:text-base font-bold mb-3 flex items-center gap-2" style="color: ${dayColor.text};">
+              <span class="w-2 h-2 rounded-full" style="background: ${dayColor.text};"></span>
+              ${day}
+            </h4>
+            <div class="space-y-2">
+        `;
+
+        teacherSlots.forEach(slot => {
+          const teachingClasses = Object.entries(slot.classes)
+            .filter(([_, code]) => teacherSubjectCodes.includes(code))
+            .map(([className, code]) => {
+              const subject = teacher.subjects.find(s => s.code === code);
+              return { className, code, subjectName: subject ? subject.name : code };
+            });
+
+          teachingClasses.forEach(({ className, code, subjectName }) => {
+            const subjectColor = subjectColors[teacher.subjects.findIndex(s => s.code === code) % subjectColors.length];
+            
+            scheduleHTML += `
+              <div class="flex flex-col gap-2 p-3 rounded-lg" style="background: rgba(30, 41, 59, 0.5);">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-semibold px-2 py-1 rounded whitespace-nowrap" style="background: ${subjectColor.bg}; color: ${subjectColor.text};">
+                    ${slot.time}
+                  </span>
+                  <span class="text-xs font-semibold px-2 py-1 rounded whitespace-nowrap" style="background: ${dayColor.bg}; color: ${dayColor.text};">
+                    ${className}
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold px-2 py-1 rounded flex-shrink-0" style="background: ${subjectColor.bg}; color: ${subjectColor.text};">
+                    ${code}
+                  </span>
+                  <span class="text-xs text-slate-300 truncate">${subjectName}</span>
+                </div>
+              </div>
+            `;
+          });
+        });
+
+        scheduleHTML += `
+            </div>
+          </div>
+        `;
+      });
+
+      scheduleHTML += `</div>`;
+
+      modalContent.innerHTML = scheduleHTML;
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      document.body.style.overflow = 'hidden';
+    }
+
+    // Close schedule modal
+    document.getElementById("close-schedule-modal").addEventListener("click", () => {
+      const modal = document.getElementById("schedule-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      document.body.style.overflow = '';
+    });
+
+    document.getElementById("schedule-modal").addEventListener("click", (e) => {
+      if (e.target.id === "schedule-modal") {
+        e.target.classList.add("hidden");
+        e.target.classList.remove("flex");
+        document.body.style.overflow = '';
+      }
+    });
+
+    // Search input
+    const searchInput = document.getElementById("search-input");
+    const clearSearch = document.getElementById("clear-search");
+
+    searchInput.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      clearSearch.classList.toggle("hidden", searchQuery === "");
+      renderTeacherCards();
+    });
+
+    clearSearch.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearSearch.classList.add("hidden");
+      renderTeacherCards();
+    });
+
+
+
+    // View mode toggle
+    document.getElementById("teacher-view-btn").addEventListener("click", () => {
+      currentView = "teacher";
+      document.getElementById("teacher-view-btn").classList.add("active");
+      document.getElementById("teacher-view-btn").style.background = "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)";
+      document.getElementById("teacher-view-btn").style.color = "white";
+      document.getElementById("teacher-view-btn").style.borderColor = "transparent";
+      
+      document.getElementById("student-view-btn").classList.remove("active");
+      document.getElementById("student-view-btn").style.background = "rgba(30, 41, 59, 0.6)";
+      document.getElementById("student-view-btn").style.color = "#94a3b8";
+      document.getElementById("student-view-btn").style.borderColor = "rgba(148, 163, 184, 0.2)";
+      
+      document.getElementById("teacher-filters").classList.add("hidden");
+      document.getElementById("student-class-selector").classList.add("hidden");
+      document.getElementById("teacher-grid").classList.remove("hidden");
+      document.getElementById("student-schedule-view").classList.add("hidden");
+      document.getElementById("search-input").placeholder = "Cari guru atau mapel...";
+      
+      renderTeacherCards();
+    });
+
+    document.getElementById("student-view-btn").addEventListener("click", () => {
+      currentView = "student";
+      document.getElementById("student-view-btn").classList.add("active");
+      document.getElementById("student-view-btn").style.background = "linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)";
+      document.getElementById("student-view-btn").style.color = "white";
+      document.getElementById("student-view-btn").style.borderColor = "transparent";
+      
+      document.getElementById("teacher-view-btn").classList.remove("active");
+      document.getElementById("teacher-view-btn").style.background = "rgba(30, 41, 59, 0.6)";
+      document.getElementById("teacher-view-btn").style.color = "#94a3b8";
+      document.getElementById("teacher-view-btn").style.borderColor = "rgba(148, 163, 184, 0.2)";
+      
+      document.getElementById("teacher-filters").classList.add("hidden");
+      document.getElementById("student-class-selector").classList.remove("hidden");
+      document.getElementById("teacher-grid").classList.add("hidden");
+      document.getElementById("student-schedule-view").classList.remove("hidden");
+      document.getElementById("search-input").placeholder = "Cari mata pelajaran...";
+      
+      renderStudentSchedule();
+    });
+
+    // Class selector change
+    document.getElementById("class-select").addEventListener("change", (e) => {
+      selectedClass = e.target.value;
+      renderStudentSchedule();
+    });
+
+    // Render student schedule
+    function renderStudentSchedule() {
+      const container = document.getElementById("student-schedule-view");
+      const noResults = document.getElementById("no-results");
+      
+      if (!selectedClass) {
+        container.innerHTML = `
+          <div class="text-center py-12 sm:py-16">
+            <div class="text-6xl font-bold text-slate-600 mb-4">CAL</div>
+            <p class="text-base sm:text-lg font-medium mt-4 text-white">Pilih Kelas</p>
+            <p class="text-sm" style="color: #94a3b8;">Pilih kelas dari dropdown di atas untuk melihat jadwal</p>
+          </div>
+        `;
+        noResults.classList.add("hidden");
+        return;
+      }
+
+      const days = ["SENIN", "SELASA", "RABU", "KAMIS", "JUMAT"];
+      let scheduleHTML = `
+        <div class="mb-4 sm:mb-5 p-4 rounded-xl" style="background: rgba(99, 102, 241, 0.15); border: 1px solid rgba(99, 102, 241, 0.3);">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center text-xs font-bold text-white" style="background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);">
+              CLASS
+            </div>
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white">${selectedClass}</h3>
+              <p class="text-sm text-slate-300">Jadwal Pelajaran Mingguan</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+      `;
+
+      days.forEach((day, dayIdx) => {
+        const daySchedule = scheduleData[day];
+        const classSchedule = daySchedule.filter(slot => slot.classes[selectedClass]);
+
+        if (classSchedule.length === 0) return;
+
+        const dayColor = subjectColors[dayIdx % subjectColors.length];
+
+        scheduleHTML += `
+          <div class="rounded-xl border p-4 fade-in" style="background: rgba(15, 23, 42, 0.5); border-color: ${dayColor.border}; animation-delay: ${dayIdx * 0.1}s;">
+            <div class="flex items-center justify-between mb-4">
+              <h4 class="text-sm sm:text-base font-bold flex items-center gap-2" style="color: ${dayColor.text};">
+                <span class="w-2 h-2 rounded-full" style="background: ${dayColor.text};"></span>
+                ${day}
+              </h4>
+              <span class="text-xs px-3 py-1.5 rounded-lg font-medium" style="background: ${dayColor.bg}; color: ${dayColor.text};">
+                ${classSchedule.length} Sesi
+              </span>
+            </div>
+            
+            <div class="space-y-2">
+        `;
+
+        classSchedule.forEach((slot, slotIdx) => {
+          const subjectCode = slot.classes[selectedClass];
+          
+          // Find teacher and subject info
+          let teacherName = "";
+          let subjectName = subjectCode;
+          let subjectColorIdx = 0;
+          
+          if (subjectCode !== "UPACARA" && subjectCode !== "ISTIRAHAT" && subjectCode !== "SHOLAT DZUHUR" && subjectCode !== "PEMBIASAAN JUMAT BERKAH") {
+            for (let i = 0; i < teacherData.length; i++) {
+              const teacher = teacherData[i];
+              const subject = teacher.subjects.find(s => s.code === subjectCode);
+              if (subject) {
+                teacherName = teacher.name;
+                subjectName = subject.name;
+                subjectColorIdx = teacher.subjects.indexOf(subject) % subjectColors.length;
+                break;
+              }
+            }
+          }
+
+          const slotColor = subjectColors[slotIdx % subjectColors.length];
+          
+          if (slot.type === "UPC" || slot.type === "IST" || slot.type === "PEM") {
+            let label = "";
+            let bgColor = "";
+            let textColor = "";
+            
+            if (slot.type === "UPC") {
+              label = "FLAG";
+              bgColor = "rgba(239, 68, 68, 0.15)";
+              textColor = "#fca5a5";
+            } else if (slot.type === "IST") {
+              label = "BREAK";
+              bgColor = "rgba(245, 158, 11, 0.15)";
+              textColor = "#fbbf24";
+            } else if (slot.type === "PEM") {
+              label = "TALK";
+              bgColor = "rgba(139, 92, 246, 0.15)";
+              textColor = "#c4b5fd";
+            }
+            
+            scheduleHTML += `
+              <div class="p-3 rounded-lg" style="background: rgba(30, 41, 59, 0.5); border: 1px dashed rgba(148, 163, 184, 0.3);">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-semibold px-2 py-1 rounded flex items-center gap-1.5" style="background: ${bgColor}; color: ${textColor};">
+                    <span class="font-bold">${label}</span>
+                    <span>${slot.time}</span>
+                  </span>
+                  <span class="text-xs text-slate-300 font-medium">${subjectCode}</span>
+                </div>
+              </div>
+            `;
+          } else {
+            scheduleHTML += `
+              <div class="p-3 rounded-lg border" style="background: rgba(30, 41, 59, 0.5); border-color: ${slotColor.border};">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-semibold px-2 py-1 rounded whitespace-nowrap flex items-center gap-1.5" style="background: ${slotColor.bg}; color: ${slotColor.text};">
+                      <span class="font-bold">TIME</span>
+                      <span>${slot.time}</span>
+                    </span>
+                    <span class="text-xs font-semibold px-2 py-1 rounded whitespace-nowrap flex items-center gap-1.5" style="background: ${dayColor.bg}; color: ${dayColor.text};">
+                      <span class="font-bold">JAM</span>
+                      <span>${slot.jam}</span>
+                    </span>
+                  </div>
+                  <span class="text-xs font-semibold px-2 py-1 rounded" style="background: ${slotColor.bg}; color: ${slotColor.text};">
+                    ${subjectCode}
+                  </span>
+                </div>
+                <div class="space-y-1">
+                  <p class="text-sm font-medium text-white truncate">${subjectName}</p>
+                  ${teacherName ? `
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold text-slate-400">GURU:</span>
+                      <p class="text-xs text-slate-400 truncate">${teacherName}</p>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            `;
+          }
+        });
+
+        scheduleHTML += `
+            </div>
+          </div>
+        `;
+      });
+
+      scheduleHTML += `</div>`;
+
+      container.innerHTML = scheduleHTML;
+      noResults.classList.add("hidden");
+    }
+
+    // Config change handler
+    async function onConfigChange(config) {
+      document.getElementById("app-title").textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById("school-name").textContent = config.school_name || defaultConfig.school_name;
+      document.getElementById("login-title").textContent = config.app_title || defaultConfig.app_title;
+      document.getElementById("login-school").textContent = config.school_name || defaultConfig.school_name;
+    }
+
+    // Initialize
+    function init() {
+      checkLoginStatus();
+      
+      if (window.elementSdk) {
+        window.elementSdk.init({
+          defaultConfig,
+          onConfigChange,
+          mapToCapabilities: (config) => ({
+            recolorables: [],
+            borderables: [],
+            fontEditable: undefined,
+            fontSizeable: undefined
+          }),
+          mapToEditPanelValues: (config) => new Map([
+            ["app_title", config.app_title || defaultConfig.app_title],
+            ["school_name", config.school_name || defaultConfig.school_name]
+          ])
+        });
+      }
+    }
+
+    init();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c1f03b553b444b2',t:'MTc2OTA4NDUyMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
